@@ -10,16 +10,16 @@ const float SAMPLE_RATE_HZ = 4000.0f;
 const unsigned long SAMPLE_INTERVAL_US = 250; // 1,000,000 / 4000
 ////hmmmm...,.
 DHTesp dht;
-#define MIC_PIN 34
-const float VREF_94DB = 0.158f;      // with smallest gain possible
+#define MIC_PIN 34   // with smallest gain possible
 const unsigned long PRINT_MS = 250;  
 unsigned long lastPrint = 0;
 const unsigned long POST_MS = 2500;
 unsigned long lastPost = 0;
 float lastTempF = NAN;
 float lastHumid = NAN;
-const float NOISE_VRMS = 0.160f;
-const float CAL_OFFSET_DB = 0.0f;
+const float VREF_94DB = 0.158f;
+const float NOISE_VRMS = 0.020f;
+const float CAL_OFFSET_DB = -20.0f;
 const unsigned long WINDOW_MS = 50;   
 float smoothDb = 40.0f;
 
@@ -77,7 +77,11 @@ void setup() {
 void loop() {
   ws.loop();
 
-  bmeReading(); // blocks, so it has to run before the sampling window starts
+  static unsigned long lastBme = 0;
+  if (millis() - lastBme >= 5000) {
+    lastBme = millis();
+    bmeReading();
+}
   unsigned long start = millis();
   unsigned long nextSampleUs = micros();
   static float dcMv = 1650.0f;
