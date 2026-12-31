@@ -4,6 +4,7 @@ async function getData(endpoint){
     const tempElement = document.getElementById("temp");
     const humidElement = document.getElementById("humidity");
     const dbElement = document.getElementById("decibals");
+    const gasElement = document.getElementById("gas");
     try{
         const response = await fetch("/api/data", {cache: "no-store"});
         if(!response.ok) throw new Error(`Server returned ${response.status}`);
@@ -12,15 +13,18 @@ async function getData(endpoint){
         const temperature = parseFloat(data.temp);
         const humidity = parseFloat(data.humidity);
         const decibals = parseFloat(data.decibals);
+        const gas = parseFloat(data.gas);
         if(data.ip) wsurl = data.ip;
         tempElement.textContent = Number.isNaN(temperature) ? "waiting for sensor..." : `${temperature.toFixed(1)} F`;
         humidElement.textContent = Number.isNaN(humidity) ? "waiting for sensor..." : `${humidity.toFixed(1)} %`;
         dbElement.textContent = Number.isNaN(decibals) ? "waiting for microphone..." : `${decibals.toFixed(1)} dB`;
-        }
+        gasElement.textContent = Number.isNaN(gas) ? "waiting for sensor..." : `ecO2 = ${gas.toFixed(1)} ppm`;
+    }
         catch (err){
             tempElement.textContent = "cant read data";
             humidElement.textContent = "cant read data";
             dbElement.textContent = "cant read data";
+            gasElement.textContent = "cant read data";
             console.error("Could not load data:", err);
         }
 }

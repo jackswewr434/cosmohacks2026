@@ -37,8 +37,8 @@ inline void sendLoudnessFrame(
   ws.broadcastBIN(frame, sizeof(frame));
 }
 
-void sendData(float temp, float humidity, float db, HTTPClient &http){
-  String payload = "{\"temp\":\"" + String(temp, 2) + "\",\"humidity\":\"" + String(humidity, 2) + "\",\"decibals\":\"" + String(db, 2) + "\",\"ip\":\"" + WiFi.localIP().toString() + "\"}";
+void sendData(float temp, float humidity, float db, float co2, HTTPClient &http){
+  String payload = "{\"temp\":\"" + String(temp, 2) + "\",\"humidity\":\"" + String(humidity, 2) + "\",\"decibals\":\"" + String(db, 2) + "\",\"gas\":\"" + String(co2, 2) + "\",\"ip\":\"" + WiFi.localIP().toString() + "\"}";
   int code = http.POST(payload);
   if (code >= 200 && code < 300) {
     Serial.printf("HTTP %d: %s\n", code, http.getString().c_str());

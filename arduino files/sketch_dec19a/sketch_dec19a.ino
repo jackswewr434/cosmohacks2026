@@ -4,13 +4,13 @@
 #include "gassensor.h"
 #include <HTTPClient.h>
 #include <WebSocketsServer.h>
-//bme sda 18 sdl 19
+
 WebSocketsServer ws(81);
 const float SAMPLE_RATE_HZ = 4000.0f;
-const unsigned long SAMPLE_INTERVAL_US = 250; // 1,000,000 / 4000
-////hmmmm...,.
+const unsigned long SAMPLE_INTERVAL_US = 250;
+
 DHTesp dht;
-#define MIC_PIN 34   // with smallest gain possible
+#define MIC_PIN 34
 const unsigned long PRINT_MS = 250;  
 unsigned long lastPrint = 0;
 const unsigned long POST_MS = 2500;
@@ -23,40 +23,27 @@ const float CAL_OFFSET_DB = -20.0f;
 const unsigned long WINDOW_MS = 50;   
 float smoothDb = 40.0f;
 
-
-
-
-/*todo asap
-fix bme
-add bme ecO2 reading to web server
-thats it 
-
-*/
 void setup() {
   Serial.begin(9600);
   analogReadResolution(12);
   analogSetPinAttenuation(34, ADC_11db);
-  pinMode(25, OUTPUT); // yellow
-  pinMode(23, OUTPUT); // red
-  pinMode(21, OUTPUT); // green         
-  bmeInit();                                                     
+  pinMode(25, OUTPUT);
+  pinMode(23, OUTPUT);
+  pinMode(21, OUTPUT);
+  bmeInit();
   WiFi.mode(WIFI_STA);
   WiFi.begin("B-Hyve", "Sprinklers");
   unsigned long atmptTime = millis();
   const unsigned long tmout = 20000;
 
-  while (WiFi.status() != WL_CONNECTED && millis() - atmptTime < tmout){
+  while (WiFi.status() != WL_CONNECTED && millis() - atmptTime < tmout) {
     digitalWrite(25, HIGH);
     delay(500);
-    //Serial.print("*");
   }
   if (WiFi.status() == WL_CONNECTED) {
     digitalWrite(25, LOW);
-    //Serial.println("\nConnected!");
-   // Serial.print("IP Address: ");
     Serial.println(WiFi.localIP());
   } else {
-    //Serial.println("\nFailed to connect.");
     digitalWrite(21, HIGH);
   }
   dht.setup(4, DHTesp::DHT11);
@@ -76,12 +63,8 @@ void setup() {
 
 void loop() {
   ws.loop();
+  bmeReading();
 
-  static unsigned long lastBme = 0;
-  if (millis() - lastBme >= 5000) {
-    lastBme = millis();
-    bmeReading();
-}
   unsigned long start = millis();
   unsigned long nextSampleUs = micros();
   static float dcMv = 1650.0f;
@@ -106,7 +89,7 @@ void loop() {
     count++;
   }
 
-  if (count == 0 ) return;
+  if (count == 0) return;
 
   double meanMv = sumMv / count;
   double varianceMv2 = (sumSqMv / count) - (meanMv * meanMv);
@@ -115,7 +98,7 @@ void loop() {
   float totalVrms = sqrt(varianceMv2) / 1000.0f;
 
   float signalSq = (totalVrms * totalVrms) - (NOISE_VRMS * NOISE_VRMS);
-  if (signalSq < 1e-7f) signalSq = 1e-7f;  // Floor around ~34 dB before offset
+  if (signalSq < 1e-7f) signalSq = 1e-7f;
   float cleanVrms = sqrtf(signalSq);
 
   float rawDb = 94.0f + 20.0f * log10f(cleanVrms / VREF_94DB) + CAL_OFFSET_DB;
@@ -142,16 +125,14 @@ void loop() {
       lastTempF = dht.toFahrenheit(d.temperature);
       lastHumid = d.humidity;
       Serial.printf("Temp: %.1f F  Humidity: %.1f %%\n", lastTempF, lastHumid);
-    }
-    else{
+    } else {
       Serial.print(dht.getStatusString());
     }
 
     HTTPClient http;
     http.begin("https://endr1337.xyz/api/data");
     http.addHeader("Content-Type", "application/json");
-    sendData(lastTempF, lastHumid, smoothDb, http);
+    sendData(lastTempF, lastHumid, smoothDb, lastEco2, http);
     http.end();
   }
 }
-//bme pins miso12 mosi13 sck:clk, cs:15, 3v3 obv
