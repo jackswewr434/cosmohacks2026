@@ -1,5 +1,5 @@
 //getting the temperature data and other things.... 
-let wsurl = 0;
+let wsurl = null;
 async function getData(endpoint){
     const tempElement = document.getElementById("temp");
     const humidElement = document.getElementById("humidity");
@@ -12,7 +12,7 @@ async function getData(endpoint){
         const temperature = parseFloat(data.temp);
         const humidity = parseFloat(data.humidity);
         const decibals = parseFloat(data.decibals);
-        wsurl = parseFloat(data.ip);
+        if(data.ip) wsurl = data.ip;
         tempElement.textContent = Number.isNaN(temperature) ? "waiting for sensor..." : `${temperature.toFixed(1)} F`;
         humidElement.textContent = Number.isNaN(humidity) ? "waiting for sensor..." : `${humidity.toFixed(1)} %`;
         dbElement.textContent = Number.isNaN(decibals) ? "waiting for microphone..." : `${decibals.toFixed(1)} dB`;
@@ -29,7 +29,6 @@ getData("/");
 setInterval(getData, 2500);
 
 //need to get this dynamically
-const ESP32_WS_URL = "ws://" + wsurl + ":81";
 const canvas = document.getElementById("wave");
 const ctx = canvas.getContext("2d");
 
@@ -40,7 +39,11 @@ let phase = 0;
 
 
 function connectWaveSocket(){
-    const ws = new WebSocket(ESP32_WS_URL);
+    if(!wsurl){
+        setTimeout(connectWaveSocket, 500);
+        return;
+    }
+    const ws = new WebSocket("ws://" + wsurl + ":81");
     ws.binaryType = "arraybuffer";
     
     ws.onmessage = (event)=>{

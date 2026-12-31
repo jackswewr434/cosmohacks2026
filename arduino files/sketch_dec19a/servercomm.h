@@ -42,6 +42,7 @@ void sendData(float temp, float humidity, float db, HTTPClient &http){
   int code = http.POST(payload);
   if (code >= 200 && code < 300) {
     Serial.printf("HTTP %d: %s\n", code, http.getString().c_str());
+    Serial.println(WiFi.localIP().toString());
   } else {
     if (code > 0) {
       Serial.printf("Server returned %d\n", code);
