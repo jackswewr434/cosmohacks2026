@@ -1,4 +1,5 @@
 //getting the temperature data and other things.... 
+let wsurl = 0;
 async function getData(endpoint){
     const tempElement = document.getElementById("temp");
     const humidElement = document.getElementById("humidity");
@@ -11,6 +12,7 @@ async function getData(endpoint){
         const temperature = parseFloat(data.temp);
         const humidity = parseFloat(data.humidity);
         const decibals = parseFloat(data.decibals);
+        wsurl = parseFloat(data.ip);
         tempElement.textContent = Number.isNaN(temperature) ? "waiting for sensor..." : `${temperature.toFixed(1)} F`;
         humidElement.textContent = Number.isNaN(humidity) ? "waiting for sensor..." : `${humidity.toFixed(1)} %`;
         dbElement.textContent = Number.isNaN(decibals) ? "waiting for microphone..." : `${decibals.toFixed(1)} dB`;
@@ -26,8 +28,8 @@ async function getData(endpoint){
 getData("/");
 setInterval(getData, 2500);
 
-
-const ESP32_WS_URL = "ws://192.168.1.228:81";
+//need to get this dynamically
+const ESP32_WS_URL = "ws://" + wsurl + ":81";
 const canvas = document.getElementById("wave");
 const ctx = canvas.getContext("2d");
 

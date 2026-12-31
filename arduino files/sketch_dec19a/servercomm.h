@@ -10,7 +10,7 @@
 #include <driver/i2s.h>
 #include <math.h>
 inline void ledError() {
-  digitalWrite(25, LOW);
+  digitalWrite(21, LOW);
   for (int i = 0; i < 4; i++) {
     digitalWrite(23, HIGH);
     delay(250);
