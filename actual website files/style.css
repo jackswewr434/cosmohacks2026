@@ -138,3 +138,44 @@ footer {
     padding: calc(var(--spacing) * 2) 0;
   }
 }
+
+/* co2 gauge */
+.gauge {
+  width: 260px;
+  max-width: 100%;
+  margin-bottom: var(--spacing);
+  text-align: center;
+}
+
+.gauge svg {
+  display: block;
+  width: 100%;
+}
+
+.gauge p {
+  margin-bottom: 0;
+}
+
+.gauge .zone {
+  fill: none;
+  stroke-width: 18;
+}
+
+.gauge circle {
+  fill: var(--white);
+}
+
+.gauge text {
+  fill: var(--text-color);
+  font-size: 12px;
+  text-anchor: middle;
+}
+
+#gasNeedle {
+  stroke: var(--white);
+  stroke-width: 4;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 110px 110px;
+  transition: transform 0.8s ease-out;
+}

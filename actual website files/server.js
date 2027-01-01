@@ -19,14 +19,29 @@ async function getData(endpoint){
         humidElement.textContent = Number.isNaN(humidity) ? "waiting for sensor..." : `${humidity.toFixed(1)} %`;
         dbElement.textContent = Number.isNaN(decibals) ? "waiting for microphone..." : `${decibals.toFixed(1)} dB`;
         gasElement.textContent = Number.isNaN(gas) ? "waiting for sensor..." : `ecO2 = ${gas.toFixed(1)} ppm`;
+        updateGauge(gas);
     }
         catch (err){
             tempElement.textContent = "cant read data";
             humidElement.textContent = "cant read data";
             dbElement.textContent = "cant read data";
             gasElement.textContent = "cant read data";
+            updateGauge(NaN);
             console.error("Could not load data:", err);
         }
+}
+
+//moves the co2 gauge, scale goes from 400 to 2000 ppm
+function updateGauge(ppm){
+    const needle = document.getElementById("gasNeedle");
+    const status = document.getElementById("gasStatus");
+    const hasData = !Number.isNaN(ppm);
+    const percent = hasData ? Math.min(1, Math.max(0, (ppm - 400) / 1600)) : 0;
+    needle.style.transform = `rotate(${percent * 180 - 90}deg)`;
+    if(!hasData) status.textContent = "";
+    else if(ppm < 800) status.textContent = "Good air";
+    else if(ppm < 1200) status.textContent = "Getting stuffy";
+    else status.textContent = "Open a window";
 }
 
 getData("/");
