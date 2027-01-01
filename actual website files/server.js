@@ -47,7 +47,7 @@ function roomScoring(temperature, humidity, decibals, gas){
     if(decibals > 70) score -= 5;
 
     const scoreElement = document.getElementById("roomScore");
-    if(!hasData) scoreElement.textContent = "Score: ";
+    if(Number.isNaN(score)) scoreElement.textContent = "Score: ";
     else if(score > 73) scoreElement.textContent = "This room is great for studying!"
     else if(score <= 72.5 ) scoreElement.textContent = "This room is okay for studying.";
     else if(score <= 55) scoreElement.textContent = "This room is NOT GOOD for studying!";
