@@ -2,7 +2,7 @@
 #include <iostream>
 #include <mutex>
 #include <string>
-
+#include <set>
 int main() {
 	httplib::Server server;
 	std::string latest = "{}";
@@ -26,7 +26,24 @@ int main() {
 		std::lock_guard<std::mutex> lock(mtx);
 		res.set_content(latest, "application/json");
 		});
-
+    std::set<httplib::ws::WebSocket*> clients;
+	std::mutex wsMtx;
+	server.WebSocket("/ws", [&](const httplib::Request&, httplib::ws::WebSocket& ws) {
+	{
+		std::lock_guard<std::mutex> lock(wsMtx);
+		clients.insert(&ws);
+	}
+	std::string msg;
+	while (auto type = ws.read(msg)) {
+		if (type != httplib::ws::Binary) continue;
+		std::lock_guard<std::mutex> lock(wsMtx);
+		for (auto* c : clients) {
+			if (c != &ws) c->send(msg.data(), msg.size());
+		}
+	}
+	std::lock_guard<std::mutex> lock(wsMtx);
+	clients.erase(&ws);
+});
 	server.listen("0.0.0.0", 8080);
 	return 0;
 } 

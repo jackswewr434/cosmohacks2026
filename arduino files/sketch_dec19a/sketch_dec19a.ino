@@ -3,9 +3,9 @@
 #include "servercomm.h"
 #include "gassensor.h"
 #include <HTTPClient.h>
-#include <WebSocketsServer.h>
+#include <WebSocketsClient.h>
 
-WebSocketsServer ws(81);
+WebSocketsClient ws;
 const float SAMPLE_RATE_HZ = 4000.0f;
 const unsigned long SAMPLE_INTERVAL_US = 250;
 
@@ -48,14 +48,12 @@ void setup() {
   }
   dht.setup(4, DHTesp::DHT11);
 
-  ws.onEvent([](uint8_t num, WStype_t type, uint8_t* payload, size_t length) {
-    if (type == WStype_CONNECTED) {
-      Serial.printf("WS client #%u connected\n", num);
-    } else if (type == WStype_DISCONNECTED) {
-      Serial.printf("WS client #%u disconnected\n", num);
-    }
-  });
-  ws.begin();
+  ws.onEvent([](WStype_t type, uint8_t* payload, size_t length) {
+  if (type == WStype_CONNECTED) Serial.println("WSS connected");
+  else if (type == WStype_DISCONNECTED) Serial.println("WSS disconnected");
+});
+ws.beginSSL("endr1337.xyz", 443, "/ws");
+ws.setReconnectInterval(5000);
 
   Serial.println("===== START =====");
   digitalWrite(21, HIGH);

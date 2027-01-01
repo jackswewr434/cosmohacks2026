@@ -6,7 +6,7 @@
 #pragma once
 #include <string>
 #include <HTTPClient.h>
-#include <WebSocketsServer.h>
+#include <WebSocketsClient.h>
 #include <driver/i2s.h>
 #include <math.h>
 inline void ledError() {
@@ -21,12 +21,12 @@ inline void ledError() {
 }
 
 inline void sendLoudnessFrame(
-    WebSocketsServer& ws,
+    WebSocketsClient& ws,
     float cleanVrms,
     float peakMv,
     float maxVrms = 0.25f,
     float maxPeakMv = 500.0f) {
-  if (ws.connectedClients() == 0) {
+  if (!ws.isConnected() == 0) {
     return;
   }
 
@@ -34,7 +34,7 @@ inline void sendLoudnessFrame(
   frame[0] = (uint8_t)fminf(255.0f, fmaxf(0.0f, (cleanVrms / maxVrms) * 255.0f));
   frame[1] = (uint8_t)fminf(255.0f, fmaxf(0.0f, (peakMv / maxPeakMv) * 255.0f));
 
-  ws.broadcastBIN(frame, sizeof(frame));
+  ws.sendBIN(frame, sizeof(frame));
 }
 
 void sendData(float temp, float humidity, float db, float co2, HTTPClient &http){
