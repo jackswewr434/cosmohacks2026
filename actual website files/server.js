@@ -21,6 +21,7 @@ async function getData(endpoint){
         gasElement.textContent = Number.isNaN(gas) ? "waiting for sensor..." : `ecO2 = ${gas.toFixed(1)} ppm`;
         updateGauge(gas);
         roomScoring(temperature, humidity, decibals, gas);
+        updateSoundCompare(decibals);
     }
         catch (err){
             tempElement.textContent = "cant read data";
