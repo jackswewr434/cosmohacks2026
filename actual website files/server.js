@@ -30,7 +30,6 @@ async function getData(endpoint){
             console.error("Could not load data:", err);
         }
 }
-
 //moves the co2 gauge, scale goes from 400 to 2000 ppm
 function updateGauge(ppm){
     const needle = document.getElementById("gasNeedle");
@@ -58,11 +57,7 @@ let phase = 0;
 
 
 function connectWaveSocket(){
-    if(!wsurl){
-        setTimeout(connectWaveSocket, 500);
-        return;
-    }
-    const ws = new WebSocket("ws://" + wsurl + ":81");
+    const ws = new WebSocket("wss://endr1337.xyz/ws");
     ws.binaryType = "arraybuffer";
     
     ws.onmessage = (event)=>{

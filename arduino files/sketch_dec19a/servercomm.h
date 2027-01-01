@@ -26,7 +26,7 @@ inline void sendLoudnessFrame(
     float peakMv,
     float maxVrms = 0.25f,
     float maxPeakMv = 500.0f) {
-  if (!ws.isConnected() == 0) {
+  if (!ws.isConnected()) {
     return;
   }
 
