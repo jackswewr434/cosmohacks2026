@@ -38,19 +38,19 @@ function roomScoring(temperature, humidity, decibals, gas){
     if(gas > 600) score -= 10;
     if(gas > 700) score -= 10;
 
-    if(temperature > 76) score -= 5;
-    if(temperature > 80) score -= 5;
-    if(temperature < 68) score -= 5;
-    if(humidity > 60 || humidity < 30) score -= 5;
+    if(temperature > 76) score -= 10;
+    if(temperature > 80) score -= 10;
+    if(temperature < 68) score -= 10;
+    if(humidity > 60 || humidity < 30) score -= 10;
 
-    if(decibals > 60) score -= 5;
-    if(decibals > 70) score -= 5;
+    if(decibals > 60) score -= 10;
+    if(decibals > 70) score -= 10;
 
     const scoreElement = document.getElementById("roomScore");
-    if(Number.isNaN(score)) scoreElement.textContent = "Score: ";
-    else if(score > 73) scoreElement.textContent = "This room is great for studying!"
-    else if(score <= 72.5 ) scoreElement.textContent = "This room is okay for studying.";
+    if([temperature, humidity, decibals, gas].some(Number.isNaN)) scoreElement.textContent = "Waiting for sensors...";
     else if(score <= 55) scoreElement.textContent = "This room is NOT GOOD for studying!";
+    else if(score <= 75) scoreElement.textContent = "This room is okay for studying.";
+    else scoreElement.textContent = "This room is great for studying!";
 }
 //moves the co2 gauge, scale goes from 400 to 2000 ppm
 function updateGauge(ppm){
