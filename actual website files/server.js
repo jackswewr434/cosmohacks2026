@@ -42,7 +42,7 @@ function updateSoundCompare(decibals){
     }
     
     if(decibals < 30) soundCompareElement.textContent = "(Quiet room equivalent)";
-    else if(decibals < 50) soundCompareElement.textContent = "(Normal conversation equivalent)";
+    else if(decibals < 65) soundCompareElement.textContent = "(Normal conversation equivalent)";
     else if(decibals < 70) soundCompareElement.textContent = "(Busy street equivalent)";
     else if(decibals < 90) soundCompareElement.textContent = "(Vaccum cleaner equivalent)";
     else soundCompareElement.textContent = "(Loud concert equivalent)";
