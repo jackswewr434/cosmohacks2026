@@ -22,7 +22,25 @@ const float NOISE_VRMS = 0.020f;
 const float CAL_OFFSET_DB = -20.0f;
 const unsigned long WINDOW_MS = 50;   
 float smoothDb = 40.0f;
+void slowStuff(void*) {
+  while (true) {
+    bmeReading();
 
+    TempAndHumidity d = dht.getTempAndHumidity();
+    if (dht.getStatus() == 0) {
+      lastTempF = dht.toFahrenheit(d.temperature);
+      lastHumid = d.humidity;
+    }
+
+    HTTPClient http;
+    http.begin("https://endr1337.xyz/api/data");
+    http.addHeader("Content-Type", "application/json");
+    sendData(lastTempF, lastHumid, smoothDb, lastEco2, http);
+    http.end();
+
+    delay(POST_MS);
+  }
+}
 void setup() {
   Serial.begin(9600);
   analogReadResolution(12);
@@ -54,14 +72,12 @@ void setup() {
 });
 ws.beginSSL("endr1337.xyz", 443, "/ws");
 ws.setReconnectInterval(5000);
-
+  xTaskCreatePinnedToCore(slowStuff, "slowStuff", 16384, NULL, 1, NULL, 0);
   Serial.println("===== START =====");
   digitalWrite(21, HIGH);
 }
-
 void loop() {
   ws.loop();
-  bmeReading();
 
   unsigned long start = millis();
   unsigned long nextSampleUs = micros();
@@ -114,23 +130,5 @@ void loop() {
     Serial.print(cleanVrms, 4);
     Serial.print(" | dB: ");
     Serial.println(smoothDb, 1);
-  }
-
-  if (millis() - lastPost >= POST_MS) {
-    lastPost = millis();
-    TempAndHumidity d = dht.getTempAndHumidity();
-    if (dht.getStatus() == 0) {
-      lastTempF = dht.toFahrenheit(d.temperature);
-      lastHumid = d.humidity;
-      Serial.printf("Temp: %.1f F  Humidity: %.1f %%\n", lastTempF, lastHumid);
-    } else {
-      Serial.print(dht.getStatusString());
-    }
-
-    HTTPClient http;
-    http.begin("https://endr1337.xyz/api/data");
-    http.addHeader("Content-Type", "application/json");
-    sendData(lastTempF, lastHumid, smoothDb, lastEco2, http);
-    http.end();
   }
 }

@@ -15,8 +15,8 @@ async function getData(endpoint){
         const decibals = parseFloat(data.decibals);
         const gas = parseFloat(data.gas);
         if(data.ip) wsurl = data.ip;
-        tempElement.textContent = Number.isNaN(temperature) ? "waiting for sensor..." : `${temperature.toFixed(1)} F`;
-        humidElement.textContent = Number.isNaN(humidity) ? "waiting for sensor..." : `${humidity.toFixed(1)} %`;
+        tempElement.textContent = Number.isNaN(temperature) ? "waiting for sensor..." : `${temperature.toFixed(1)} °F, (${((temperature - 32) * 5 / 9).toFixed(1)} °C)`;
+        humidElement.textContent = Number.isNaN(humidity) ? "waiting for sensor..." : `${humidity.toFixed(1)} % humidity`;
         dbElement.textContent = Number.isNaN(decibals) ? "waiting for microphone..." : `${decibals.toFixed(1)} dB`;
         gasElement.textContent = Number.isNaN(gas) ? "waiting for sensor..." : `ecO2 = ${gas.toFixed(1)} ppm`;
         updateGauge(gas);
@@ -30,6 +30,21 @@ async function getData(endpoint){
             updateGauge(NaN);
             console.error("Could not load data:", err);
         }
+}
+
+
+function updateSoundCompare(decibals){
+    const soundCompareElement = document.getElementById("soundCompare");
+    if(Number.isNaN(decibals)) {
+        soundCompareElement.textContent = "...";
+        return;
+    }
+    
+    if(decibals < 30) soundCompareElement.textContent = "(Quiet room equivalent)";
+    else if(decibals < 50) soundCompareElement.textContent = "(Normal conversation equivalent)";
+    else if(decibals < 70) soundCompareElement.textContent = "(Busy street equivalent)";
+    else if(decibals < 90) soundCompareElement.textContent = "(Vaccum cleaner equivalent)";
+    else soundCompareElement.textContent = "(Loud concert equivalent)";
 }
 
 function roomScoring(temperature, humidity, decibals, gas){
