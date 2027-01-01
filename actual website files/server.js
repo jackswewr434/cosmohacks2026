@@ -55,14 +55,9 @@ function roomScoring(temperature, humidity, decibals, gas){
 //moves the co2 gauge, scale goes from 400 to 2000 ppm
 function updateGauge(ppm){
     const needle = document.getElementById("gasNeedle");
-    const status = document.getElementById("gasStatus");
     const hasData = !Number.isNaN(ppm);
     const percent = hasData ? Math.min(1, Math.max(0, (ppm - 400) / 1600)) : 0;
     needle.style.transform = `rotate(${percent * 180 - 90}deg)`;
-    if(!hasData) status.textContent = "";
-    else if(ppm < 800) status.textContent = "Perfect quality";
-    else if(ppm < 1200) status.textContent = "Not as perfect";
-    else status.textContent = "Not fit";
 }
 
 getData("/");
