@@ -20,6 +20,7 @@ async function getData(endpoint){
         dbElement.textContent = Number.isNaN(decibals) ? "waiting for microphone..." : `${decibals.toFixed(1)} dB`;
         gasElement.textContent = Number.isNaN(gas) ? "waiting for sensor..." : `ecO2 = ${gas.toFixed(1)} ppm`;
         updateGauge(gas);
+        roomScoring(temperature, humidity, decibals, gas);
     }
         catch (err){
             tempElement.textContent = "cant read data";
@@ -30,6 +31,27 @@ async function getData(endpoint){
             console.error("Could not load data:", err);
         }
 }
+
+function roomScoring(temperature, humidity, decibals, gas){
+    let score = 100;
+
+    if(gas > 600) score -= 10;
+    if(gas > 700) score -= 10;
+
+    if(temperature > 76) score -= 5;
+    if(temperature > 80) score -= 5;
+    if(temperature < 68) score -= 5;
+    if(humidity > 60 || humidity < 30) score -= 5;
+
+    if(decibals > 60) score -= 5;
+    if(decibals > 70) score -= 5;
+
+    const scoreElement = document.getElementById("roomScore");
+    if(!hasData) scoreElement.textContent = "Score: ";
+    else if(score > 73) scoreElement.textContent = "This room is great for studying!"
+    else if(score <= 72.5 ) scoreElement.textContent = "This room is okay for studying.";
+    else if(score <= 55) scoreElement.textContent = "This room is NOT GOOD for studying!";
+}
 //moves the co2 gauge, scale goes from 400 to 2000 ppm
 function updateGauge(ppm){
     const needle = document.getElementById("gasNeedle");
@@ -38,9 +60,9 @@ function updateGauge(ppm){
     const percent = hasData ? Math.min(1, Math.max(0, (ppm - 400) / 1600)) : 0;
     needle.style.transform = `rotate(${percent * 180 - 90}deg)`;
     if(!hasData) status.textContent = "";
-    else if(ppm < 800) status.textContent = "Good air";
-    else if(ppm < 1200) status.textContent = "Getting stuffy";
-    else status.textContent = "Open a window";
+    else if(ppm < 800) status.textContent = "Perfect quality";
+    else if(ppm < 1200) status.textContent = "Not as perfect";
+    else status.textContent = "Not fit";
 }
 
 getData("/");
